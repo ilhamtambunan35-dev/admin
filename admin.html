@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin, Seleksi Data, Ruang Zoom & QR — Edisi Gorga Batak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --birong-bg: #0c0908;
+      --birong-card: #16110f;
+      --birong-elevated: #1f1815;
+      --rara: #b91c1c;
+      --rara-dark: #7f1d1d;
+      --sere: #d4af37;
+      --sere-light: #f3d06b;
+      --bontar: #f7f4ed;
+      --muted: #a8a29e;
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --border-subtle: rgba(247, 244, 237, 0.1);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --zoom-blue: #2d8cff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--birong-bg);
+      background-image: radial-gradient(circle at top right, rgba(185, 28, 28, 0.18), transparent 55%);
+      color: var(--bontar);
+      min-height: 100vh;
+    }
+
+    .gorga-banner {
+      height: 16px;
+      width: 100%;
+      background-color: var(--rara-dark);
+      background-image: url("data:image/svg+xml,%3Csvg width='40' height='16' viewBox='0 0 40 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 16 L10 2 L20 16 L30 2 L40 16 Z' fill='%230c0908'/%3E%3Cpath d='M10 2 L20 16 L30 2' fill='none' stroke='%23d4af37' stroke-width='1.5'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      border-bottom: 1px solid var(--sere);
+    }
+
+    .admin-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      background: linear-gradient(135deg, #221915, #120d0b);
+      border: 1px solid var(--sere);
+      border-left: 5px solid var(--sere);
+      color: var(--bontar);
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+      font-size: 0.86rem;
+      max-width: 380px;
+      display: none;
+      animation: slideUpToast 0.3s ease;
+    }
+
+    @keyframes slideUpToast {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-group h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.48rem;
+      color: var(--sere);
+      letter-spacing: 0.4px;
+    }
+
+    .brand-group p {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button, .file-btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--sere), #b38728);
+      color: #140f0a;
+      font-weight: 700;
+    }
+
+    .btn-gold:hover { filter: brightness(1.08); }
+
+    .btn-zoom-cfg {
+      background: rgba(45, 140, 255, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(45, 140, 255, 0.45);
+    }
+
+    .btn-zoom-cfg:hover { background: var(--zoom-blue); color: #fff; }
+
+    .btn-red {
+      background: linear-gradient(135deg, var(--rara), var(--rara-dark));
+      color: var(--bontar);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .btn-red:hover { filter: brightness(1.12); }
+
+    .btn-approve {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-approve:hover { background: var(--success); color: #062118; }
+
+    .btn-reject {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-reject:hover { background: var(--danger); color: #fff; }
+
+    .btn-ghost {
+      background: var(--birong-elevated);
+      color: var(--bontar);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-ghost:hover { border-color: var(--sere); }
+
+    /* Statistik 5 Kolom */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--birong-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--sere);
+    }
+
+    .stat-card.pending::after  { background: var(--warning); }
+    .stat-card.approved::after { background: var(--success); }
+    .stat-card.rejected::after { background: var(--danger); }
+    .stat-card.hadir::after    { background: #38bdf8; }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .stat-value {
+      font-family: 'Cinzel', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-top: 5px;
+      color: var(--bontar);
+    }
+
+    /* Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--birong-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    .panel-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.12rem;
+      color: var(--sere);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scanner-box {
+      position: relative;
+      width: 100%;
+      min-height: 215px;
+      background: #080605;
+      border: 1px dashed var(--border-gold);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qrReader { width: 100%; }
+
+    .scanner-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      pointer-events: none;
+    }
+
+    .scanner-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .upload-qr-wrap { margin-top: 8px; }
+
+    .file-btn {
+      width: 100%;
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--sere);
+      border: 1px solid var(--border-gold);
+    }
+
+    .file-btn:hover { background: rgba(212, 175, 55, 0.2); }
+
+    .manual-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    input[type="text"], select, textarea {
+      background: #0c0908;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--bontar);
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--sere);
+    }
+
+    .manual-group input { flex: 1; }
+
+    .validation-card {
+      margin-top: 16px;
+      padding: 15px;
+      border-radius: 12px;
+      display: none;
+      line-height: 1.45;
+      font-size: 0.86rem;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .val-success { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: #a7f3d0; }
+    .val-warning { background: rgba(245, 158, 11, 0.15); border: 1px solid var(--warning); color: #fde68a; }
+    .val-danger  { background: rgba(239, 68, 68, 0.16); border: 1px solid var(--danger); color: #fecaca; }
+
+    .val-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* Tabel & Filter Seleksi Data */
+    .table-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filter-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    thead { background: #1f1714; }
+
+    th {
+      text-align: left;
+      padding: 12px 12px;
+      color: var(--sere);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-gold);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover { background: rgba(212, 175, 55, 0.04); }
+
+    .code-id {
+      font-family: monospace;
+      background: rgba(185, 28, 28, 0.22);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--sere-light);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-pending  { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-approved { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-rejected { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .badge-hadir    { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .badge-belum    { background: rgba(168, 162, 158, 0.14); color: var(--muted); border: 1px solid rgba(168, 162, 158, 0.25); }
+
+    .action-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .btn-xs {
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+    }
+
+    /* Modal Pemeriksaan & Penolakan Berperintah */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      z-index: 9990;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--birong-card);
+      border: 1.5px solid var(--sere);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+      animation: popIn 0.25s ease;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.18rem;
+      color: var(--sere);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .detail-grid {
+      background: #0e0b0a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+
+    .detail-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 7px;
+    }
+
+    .detail-item:last-child { margin-bottom: 0; }
+    .detail-item span:first-child { color: var(--muted); }
+    .detail-item span:last-child { font-weight: 600; text-align: right; }
+
+    .preset-label {
+      font-size: 0.8rem;
+      color: #fca5a5;
+      font-weight: 700;
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preset-chip {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .modal-field {
+      margin-bottom: 14px;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--sere-light);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .modal-field input, .modal-field textarea {
+      width: 100%;
+    }
+
+    .modal-field textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .modal-alert {
+      background: rgba(185, 28, 28, 0.25);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="gorga-banner" aria-hidden="true"></div>
+  <div class="admin-toast" id="adminToast" role="status"></div>
+
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-group">
+        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect x="14" y="14" width="36" height="36" stroke="#d4af37" stroke-width="2" fill="#7f1d1d" fill-opacity="0.4"/>
+          <rect x="14" y="14" width="36" height="36" transform="rotate(45 32 32)" stroke="#d4af37" stroke-width="2" fill="#b91c1c" fill-opacity="0.4"/>
+          <circle cx="32" cy="32" r="8" fill="#0c0908" stroke="#f7f4ed" stroke-width="2"/>
+          <circle cx="32" cy="32" r="3" fill="#d4af37"/>
+        </svg>
+        <div>
+          <h1>Admin Seleksi Data, Zoom & Validasi QR</h1>
+          <p>Pemeriksaan berkas peserta dengan perintah perbaikan kesalahan & kontrol ruang Zoom</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a href="index.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+          <button type="button" class="btn-ghost">Buka Halaman Peserta ↗</button>
+        </a>
+        <button type="button" class="btn-zoom-cfg" onclick="openZoomSettingsModal()">Jadwal & Ruang Zoom</button>
+        <button type="button" class="btn-gold" onclick="exportToCSV()">Export Rekap (CSV)</button>
+        <button type="button" class="btn-reject" onclick="clearAllParticipants()">Reset Database</button>
+      </div>
+    </header>
+
+    <!-- STATISTIK SELEKSI & KEHADIRAN -->
+    <section class="stats-grid" aria-label="Ringkasan Seleksi dan Kehadiran">
+      <div class="stat-card">
+        <div class="stat-label">Total Pendaftar</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card pending">
+        <div class="stat-label">Menunggu Seleksi</div>
+        <div class="stat-value" id="statPending" style="color: #fcd34d;">0</div>
+      </div>
+      <div class="stat-card approved">
+        <div class="stat-label">Disetujui (Lolos)</div>
+        <div class="stat-value" id="statApproved" style="color: #34d399;">0</div>
+      </div>
+      <div class="stat-card rejected">
+        <div class="stat-label">Tidak Disetujui</div>
+        <div class="stat-value" id="statRejected" style="color: #fca5a5;">0</div>
+      </div>
+      <div class="stat-card hadir">
+        <div class="stat-label">Hadir (Scan QR)</div>
+        <div class="stat-value" id="statHadir" style="color: #7dd3fc;">0</div>
+      </div>
+    </section>
+
+    <!-- WORKSPACE UTAMA -->
+    <div class="workspace">
+      <!-- PANEL KIRI: PEMINDAI QR & VALIDASI -->
+      <aside class="panel">
+        <h2 class="panel-title">Pemindai QR Absensi</h2>
+
+        <div class="scanner-box">
+          <div id="qrReader"></div>
+          <div class="scanner-placeholder" id="scannerPlaceholder">
+            Kamera belum aktif. Klik "Nyalakan Kamera" atau pindai dari file gambar QR.
+          </div>
+        </div>
+
+        <div class="scanner-actions">
+          <button type="button" class="btn-red" onclick="startCameraScanner()">Nyalakan Kamera</button>
+          <button type="button" class="btn-ghost" onclick="stopCameraScanner()">Matikan Kamera</button>
+        </div>
+
+        <div class="upload-qr-wrap">
+          <label for="qrFileInput" class="file-btn">Pindai dari File Gambar QR (.PNG/.JPG)</label>
+          <input type="file" id="qrFileInput" accept="image/*" style="display:none;" onchange="scanFromFile(event)">
+        </div>
+
+        <form class="manual-group" onsubmit="handleManualSubmit(event)">
+          <input type="text" id="manualIdInput" placeholder="Input ID (mis. LMB-BTK-1234)">
+          <button type="submit" class="btn-gold">Cek ID</button>
+        </form>
+
+        <div id="validationBox" class="validation-card" role="status" aria-live="polite"></div>
+      </aside>
+
+      <!-- PANEL KANAN: SELEKSI DATA PESERTA -->
+      <main class="panel">
+        <div class="table-toolbar">
+          <h2 class="panel-title" style="margin-bottom:0;">Seleksi Data Peserta</h2>
+          <div class="filter-controls">
+            <input type="text" id="searchBox" placeholder="Cari nama, ID, instansi..." oninput="renderParticipantsTable()">
+            <select id="seleksiFilter" onchange="renderParticipantsTable()">
+              <option value="ALL">Semua Hasil Seleksi</option>
+              <option value="Menunggu Seleksi">Menunggu Seleksi</option>
+              <option value="Disetujui">Disetujui</option>
+              <option value="Tidak Disetujui">Tidak Disetujui</option>
+            </select>
+            <select id="statusFilter" onchange="renderParticipantsTable()">
+              <option value="ALL">Semua Absensi</option>
+              <option value="Hadir">Sudah Hadir</option>
+              <option value="Belum Hadir">Belum Hadir</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Peserta</th>
+                <th>Data Peserta</th>
+                <th>Cabang Lomba</th>
+                <th>Seleksi Data</th>
+                <th>Absensi</th>
+                <th>Aksi Seleksi & Kontrol</th>
+              </tr>
+            </thead>
+            <tbody id="participantsTbody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL PEMERIKSAAN & PENOLAKAN BERPERINTAH -->
+  <div class="modal-backdrop" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modalTitle">Pemeriksaan & Seleksi Data Peserta</h3>
+
+      <div class="detail-grid" id="modalDetailGrid"></div>
+
+      <span class="preset-label">Pilihan Cepat Letak Kesalahan & Perintah (Klik jika ingin menolak):</span>
+      <div class="preset-chips">
+        <button type="button" class="preset-chip" onclick="applyRejectionPreset('Nama Lengkap tidak sesuai identitas resmi', 'Perintah: Silakan klik Perbaiki Data lalu tuliskan Nama Lengkap sesuai KTP / Kartu Pelajar Anda.')">
+          Salah Nama Identitas
+        </button>
+        <button type="button" class="preset-chip" onclick="applyRejectionPreset('Nomor WhatsApp tidak aktif / format salah', 'Perintah: Masukkan nomor WhatsApp aktif karena nomor tersebut wajib digunakan sebagai kode masuk Forum Zoom.')">
+          Salah Nomor WA / Kode Zoom
+        </button>
+        <button type="button" class="preset-chip" onclick="applyRejectionPreset('Nama Asal Sekolah / Kampus / Instansi tidak jelas', 'Perintah: Lengkapi nama resmi Sekolah, Kampus, atau Instansi Anda tanpa singkatan ambigu.')">
+          Salah Asal Instansi
+        </button>
+        <button type="button" class="preset-chip" onclick="applyRejectionPreset('Cabang Lomba tidak sesuai kriteria peserta', 'Perintah: Pilih kembali cabang/kategori lomba yang sesuai dengan kualifikasi Anda.')">
+          Salah Kategori Lomba
+        </button>
+      </div>
+
+      <div class="modal-alert" id="modalAlertBox"></div>
+
+      <div class="modal-field">
+        <label for="modalErrorLocation">Letak Kesalahan Data (Wajib diisi jika Tidak Setuju)</label>
+        <input type="text" id="modalErrorLocation" placeholder="Contoh: Nomor WhatsApp salah / Nama instansi tidak lengkap">
+      </div>
+
+      <div class="modal-field">
+        <label for="modalCommandInput">Kata Perintah Perbaikan untuk Peserta (Wajib diisi jika Tidak Setuju)</label>
+        <textarea id="modalCommandInput" placeholder="Contoh: Perintah: Segera perbaiki nomor WhatsApp aktif Anda dan kirim ulang data agar bisa masuk Forum Zoom."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-approve" style="padding:12px; font-weight:700;" onclick="submitApproveDecision()">
+          ✓ Setuju (Lolos Seleksi)
+        </button>
+        <button type="button" class="btn-reject" style="padding:12px; font-weight:700;" onclick="submitRejectDecision()">
+          ✕ Tidak Setuju (Kirim Perintah)
+        </button>
+      </div>
+
+      <button type="button" class="btn-ghost" style="width:100%;" onclick="closeReviewModal()">Batal / Tutup</button>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN JADWAL & RUANG ZOOM LOMBA -->
+  <div class="modal-backdrop" id="zoomSettingsModal" role="dialog" aria-modal="true" aria-labelledby="zoomModalTitle">
+    <div class="modal-card">
+      <h3 class="modal-title" id="zoomModalTitle" style="color:#93c5fd;">Pengaturan Jadwal & Ruang Zoom Lomba</h3>
+
+      <div class="modal-field">
+        <label for="cfgZoomTanggal">Hari & Tanggal Pelaksanaan Lomba</label>
+        <input type="text" id="cfgZoomTanggal" placeholder="Contoh: Sabtu, 20 Desember 2026">
+      </div>
+
+      <div class="modal-field">
+        <label for="cfgZoomWaktu">Waktu Pelaksanaan Lomba</label>
+        <input type="text" id="cfgZoomWaktu" placeholder="Contoh: 09:00 – 12:00 WIB">
+      </div>
+
+      <div class="modal-field">
+        <label for="cfgZoomMeetingId">Meeting ID Forum Zoom</label>
+        <input type="text" id="cfgZoomMeetingId" placeholder="Contoh: 884 2026 9910">
+      </div>
+
+      <div class="modal-field">
+        <label for="cfgZoomUrl">Link Tautan Ruang Zoom</label>
+        <input type="text" id="cfgZoomUrl" placeholder="Contoh: https://zoom.us/j/88420269910">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-gold" style="padding:12px;" onclick="saveZoomSettings()">Simpan Jadwal Zoom</button>
+        <button type="button" class="btn-ghost" style="padding:12px;" onclick="closeZoomSettingsModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = 'gorga_lomba_peserta_v1';
+    const NOTIF_KEY = 'gorga_lomba_notifikasi_v1';
+    const ZOOM_CFG_KEY = 'gorga_lomba_zoom_v1';
+
+    const DEFAULT_ZOOM_CFG = {
+      tanggal: 'Sabtu, 20 Desember 2026',
+      waktu: '09:00 – 12:00 WIB',
+      meetingId: '884 2026 9910',
+      zoomUrl: 'https://zoom.us/join'
+    };
+
+    let qrScannerInstance = null;
+    let isScannerRunning = false;
+    let scanCooldown = false;
+    let reviewingParticipantId = null;
+
+    function getParticipants() {
+      try {
+        return JSON.parse(localStorage.getItem(DB_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveParticipants(list) {
+      localStorage.setItem(DB_KEY, JSON.stringify(list));
+      renderParticipantsTable();
+    }
+
+    function getNotifications() {
+      try {
+        return JSON.parse(localStorage.getItem(NOTIF_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function sendNotificationToParticipant({ pesertaId, pesertaNama, tipe, judul, pesan, letakKesalahan = '', perintahPerbaikan = '' }) {
+      const list = getNotifications();
+      list.unshift({
+        id: 'NTF-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+        pesertaId,
+        pesertaNama,
+        tipe,
+        judul,
+        pesan,
+        letakKesalahan,
+        perintahPerbaikan,
+        waktu: new Date().toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        }),
+        dibaca: false
+      });
+      localStorage.setItem(NOTIF_KEY, JSON.stringify(list));
+    }
+
+    function showAdminToast(message) {
+      const toast = document.getElementById('adminToast');
+      toast.textContent = message;
+      toast.style.display = 'block';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.display = 'none';
+      }, 4500);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function playTone(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1);
+        } else if (type === 'warning') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, ctx.currentTime);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(200, ctx.currentTime);
+        }
+
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.22);
+      } catch (e) {}
+    }
+
+    // PENGATURAN RUANG ZOOM
+    function openZoomSettingsModal() {
+      let cfg = DEFAULT_ZOOM_CFG;
+      try {
+        cfg = { ...DEFAULT_ZOOM_CFG, ...(JSON.parse(localStorage.getItem(ZOOM_CFG_KEY)) || {}) };
+      } catch (e) {}
+
+      document.getElementById('cfgZoomTanggal').value = cfg.tanggal;
+      document.getElementById('cfgZoomWaktu').value = cfg.waktu;
+      document.getElementById('cfgZoomMeetingId').value = cfg.meetingId;
+      document.getElementById('cfgZoomUrl').value = cfg.zoomUrl;
+      document.getElementById('zoomSettingsModal').classList.add('open');
+    }
+
+    function closeZoomSettingsModal() {
+      document.getElementById('zoomSettingsModal').classList.remove('open');
+    }
+
+    function saveZoomSettings() {
+      const cfg = {
+        tanggal: document.getElementById('cfgZoomTanggal').value.trim() || DEFAULT_ZOOM_CFG.tanggal,
+        waktu: document.getElementById('cfgZoomWaktu').value.trim() || DEFAULT_ZOOM_CFG.waktu,
+        meetingId: document.getElementById('cfgZoomMeetingId').value.trim() || DEFAULT_ZOOM_CFG.meetingId,
+        zoomUrl: document.getElementById('cfgZoomUrl').value.trim() || DEFAULT_ZOOM_CFG.zoomUrl
+      };
+      localStorage.setItem(ZOOM_CFG_KEY, JSON.stringify(cfg));
+      closeZoomSettingsModal();
+      showAdminToast('Jadwal & Ruang Zoom berhasil diperbarui ke dasbor peserta.');
+    }
+
+    // MODAL PEMERIKSAAN & PENOLAKAN BERPERINTAH
+    function openReviewModal(id, focusReject = false) {
+      const person = getParticipants().find(p => p.id === id);
+      if (!person) return;
+
+      reviewingParticipantId = id;
+      const statusSeleksi = person.statusSeleksi || 'Menunggu Seleksi';
+      document.getElementById('modalAlertBox').style.display = 'none';
+
+      document.getElementById('modalTitle').textContent = focusReject
+        ? `Tolak Data & Beri Perintah Perbaikan (${person.nama})`
+        : `Pemeriksaan & Seleksi Data (${person.nama})`;
+
+      document.getElementById('modalDetailGrid').innerHTML = `
+        <div class="detail-item"><span>ID Peserta</span><span><code>${escapeHtml(person.id)}</code></span></div>
+        <div class="detail-item"><span>Nama Lengkap</span><span>${escapeHtml(person.nama)}</span></div>
+        <div class="detail-item"><span>Nomor WhatsApp</span><span>${escapeHtml(person.whatsapp)}</span></div>
+        <div class="detail-item"><span>Asal Instansi</span><span>${escapeHtml(person.instansi)}</span></div>
+        <div class="detail-item"><span>Cabang Lomba</span><span>${escapeHtml(person.kategori)}</span></div>
+        <div class="detail-item"><span>Status Saat Ini</span><span>${escapeHtml(statusSeleksi)}</span></div>
+      `;
+
+      document.getElementById('modalErrorLocation').value = person.letakKesalahan || '';
+      document.getElementById('modalCommandInput').value = person.perintahPerbaikan || '';
+
+      document.getElementById('reviewModal').classList.add('open');
+      if (focusReject) {
+        document.getElementById('modalErrorLocation').focus();
+      }
+    }
+
+    function applyRejectionPreset(errorLoc, commandText) {
+      document.getElementById('modalErrorLocation').value = errorLoc;
+      document.getElementById('modalCommandInput').value = commandText;
+      document.getElementById('modalAlertBox').style.display = 'none';
+    }
+
+    function closeReviewModal() {
+      reviewingParticipantId = null;
+      document.getElementById('reviewModal').classList.remove('open');
+    }
+
+    function submitApproveDecision() {
+      if (!reviewingParticipantId) return;
+      approveParticipant(reviewingParticipantId);
+      closeReviewModal();
+    }
+
+    function submitRejectDecision() {
+      if (!reviewingParticipantId) return;
+      const errorLoc = document.getElementById('modalErrorLocation').value.trim();
+      const commandText = document.getElementById('modalCommandInput').value.trim();
+      const alertBox = document.getElementById('modalAlertBox');
+
+      if (!errorLoc || !commandText) {
+        alertBox.textContent = 'Wajib mengisi "Letak Kesalahan Data" dan "Kata Perintah Perbaikan" agar peserta langsung mengetahui kesalahannya.';
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      rejectParticipantWithCommand(reviewingParticipantId, errorLoc, commandText);
+      closeReviewModal();
+    }
+
+    // Setuju (Lolos Seleksi)
+    function approveParticipant(id) {
+      const list = getParticipants();
+      const idx = list.findIndex(p => p.id === id);
+      if (idx === -1) return;
+
+      const person = list[idx];
+      const waktuKeputusan = new Date().toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+
+      const catatanLolos = `Data valid & disetujui. Gunakan nomor terdaftar (${person.whatsapp}) sebagai kode masuk Forum Zoom dan patuhi seluruh peraturan lomba.`;
+
+      list[idx].statusSeleksi = 'Disetujui';
+      list[idx].letakKesalahan = '';
+      list[idx].perintahPerbaikan = '';
+      list[idx].catatanSeleksi = catatanLolos;
+      list[idx].waktuSeleksi = waktuKeputusan;
+      saveParticipants(list);
+
+      playTone('success');
+      sendNotificationToParticipant({
+        pesertaId: person.id,
+        pesertaNama: person.nama,
+        tipe: 'approved',
+        judul: 'Selamat! Data Anda Disetujui Panitia',
+        pesan: `${catatanLolos}`
+      });
+      showAdminToast(`DISETUJUI: Notifikasi lolos & akses Zoom dikirim ke ${person.nama}.`);
+    }
+
+    // Tidak Setuju (Kirim Letak Kesalahan & Kata Perintah Perbaikan)
+    function rejectParticipantWithCommand(id, letakKesalahan, perintahPerbaikan) {
+      const list = getParticipants();
+      const idx = list.findIndex(p => p.id === id);
+      if (idx === -1) return;
+
+      const person = list[idx];
+      const waktuKeputusan = new Date().toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+
+      list[idx].statusSeleksi = 'Tidak Disetujui';
+      list[idx].letakKesalahan = letakKesalahan;
+      list[idx].perintahPerbaikan = perintahPerbaikan;
+      list[idx].catatanSeleksi = `Ditolak: ${letakKesalahan} | ${perintahPerbaikan}`;
+      list[idx].waktuSeleksi = waktuKeputusan;
+      saveParticipants(list);
+
+      playTone('warning');
+      sendNotificationToParticipant({
+        pesertaId: person.id,
+        pesertaNama: person.nama,
+        tipe: 'rejected',
+        judul: 'Data Ditolak — Segera Lakukan Perbaikan',
+        pesan: 'Pendaftaran Anda belum dapat disetujui. Periksa detail letak kesalahan dan ikuti kata perintah perbaikan di bawah ini:',
+        letakKesalahan,
+        perintahPerbaikan
+      });
+      showAdminToast(`DITOLAK BERPERINTAH: Detail kesalahan dikirim ke ${person.nama}.`);
+    }
+
+    // VALIDASI QR ABSENSI
+    function validateParticipantQR(rawCode) {
+      const scannedId = String(rawCode).trim();
+      const box = document.getElementById('validationBox');
+      box.style.display = 'block';
+      box.className = 'validation-card';
+
+      if (!scannedId) return;
+
+      const list = getParticipants();
+      const idx = list.findIndex(p => p.id.toLowerCase() === scannedId.toLowerCase());
+
+      if (idx === -1) {
+        playTone('error');
+        box.classList.add('val-danger');
+        box.innerHTML = `
+          <span class="val-title">TIDAK TERDAFTAR DI DATA ADMIN</span>
+          Kode QR <strong>${escapeHtml(scannedId)}</strong> tidak ditemukan dalam database lomba.
+        `;
+        return;
+      }
+
+      const person = list[idx];
+      const statusSeleksi = person.statusSeleksi || 'Menunggu Seleksi';
+
+      if (statusSeleksi === 'Tidak Disetujui') {
+        playTone('error');
+        box.classList.add('val-danger');
+        box.innerHTML = `
+          <span class="val-title">ABSENSI DITOLAK (DATA TIDAK DISETUJUI)</span>
+          Nama: <strong>${escapeHtml(person.nama)}</strong> (${escapeHtml(person.id)})<br>
+          <b>Salah:</b> ${escapeHtml(person.letakKesalahan || '-')}<br>
+          <b>Perintah:</b> ${escapeHtml(person.perintahPerbaikan || '-')}
+        `;
+        return;
+      }
+
+      if (statusSeleksi === 'Menunggu Seleksi') {
+        playTone('warning');
+        box.classList.add('val-warning');
+        box.innerHTML = `
+          <span class="val-title">DATA BELUM DISELEKSI ADMIN</span>
+          Nama: <strong>${escapeHtml(person.nama)}</strong> (${escapeHtml(person.id)})<br>
+          <div style="margin-top:10px; display:flex; gap:6px;">
+            <button type="button" class="btn-approve btn-xs" onclick="approveAndCheckIn('${escapeHtml(person.id)}')">
+              Setujui & Hadirkan
+            </button>
+            <button type="button" class="btn-ghost btn-xs" onclick="openReviewModal('${escapeHtml(person.id)}', false)">
+              Periksa Data
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (person.statusAbsen === 'Hadir') {
+        playTone('warning');
+        box.classList.add('val-warning');
+        box.innerHTML = `
+          <span class="val-title">TERDAFTAR & DISETUJUI — SUDAH ABSEN</span>
+          Nama: <strong>${escapeHtml(person.nama)}</strong> (${escapeHtml(person.id)})<br>
+          Tercatat hadir pukul: <strong>${escapeHtml(person.waktuAbsen)}</strong>
+        `;
+      } else {
+        const jamHadir = new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+
+        list[idx].statusAbsen = 'Hadir';
+        list[idx].waktuAbsen = jamHadir;
+        saveParticipants(list);
+
+        sendNotificationToParticipant({
+          pesertaId: person.id,
+          pesertaNama: person.nama,
+          tipe: 'checkin',
+          judul: 'Absensi Kehadiran Terverifikasi!',
+          pesan: `Kode QR Anda telah dipindai panitia pada pukul ${jamHadir}. Pastikan WiFi aktif, Android mendukung, dan tidak memakai joki.`
+        });
+
+        playTone('success');
+        box.classList.add('val-success');
+        box.innerHTML = `
+          <span class="val-title">VALID (DISETUJUI) & ABSENSI BERHASIL</span>
+          Nama: <strong>${escapeHtml(person.nama)}</strong> (${escapeHtml(person.id)})<br>
+          Kategori: ${escapeHtml(person.kategori)} • Pukul ${jamHadir}
+        `;
+      }
+    }
+
+    function approveAndCheckIn(id) {
+      approveParticipant(id);
+      validateParticipantQR(id);
+    }
+
+    function handleManualSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('manualIdInput');
+      if (!input.value.trim()) return;
+      validateParticipantQR(input.value);
+      input.value = '';
+    }
+
+    async function startCameraScanner() {
+      if (isScannerRunning) return;
+      if (!qrScannerInstance) {
+        qrScannerInstance = new Html5Qrcode('qrReader');
+      }
+
+      try {
+        document.getElementById('scannerPlaceholder').style.display = 'none';
+        await qrScannerInstance.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 210, height: 210 } },
+          (decodedText) => {
+            if (scanCooldown) return;
+            scanCooldown = true;
+            validateParticipantQR(decodedText);
+            setTimeout(() => { scanCooldown = false; }, 2500);
+          },
+          () => {}
+        );
+        isScannerRunning = true;
+      } catch (err) {
+        document.getElementById('scannerPlaceholder').style.display = 'flex';
+        alert('Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan "Pindai dari File Gambar QR".');
+      }
+    }
+
+    async function stopCameraScanner() {
+      if (qrScannerInstance && isScannerRunning) {
+        await qrScannerInstance.stop();
+        isScannerRunning = false;
+        document.getElementById('scannerPlaceholder').style.display = 'flex';
+      }
+    }
+
+    async function scanFromFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (isScannerRunning) {
+        await stopCameraScanner();
+      }
+      if (!qrScannerInstance) {
+        qrScannerInstance = new Html5Qrcode('qrReader');
+      }
+
+      try {
+        const decodedText = await qrScannerInstance.scanFile(file, false);
+        validateParticipantQR(decodedText);
+      } catch (err) {
+        const box = document.getElementById('validationBox');
+        box.style.display = 'block';
+        box.className = 'validation-card val-danger';
+        box.innerHTML = `<span class="val-title">GAGAL MEMBACA QR</span>Pastikan gambar yang dipilih memuat Kode QR peserta dengan jelas.`;
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function renderParticipantsTable() {
+      const list = getParticipants();
+      const search = document.getElementById('searchBox').value.trim().toLowerCase();
+      const filterSeleksi = document.getElementById('seleksiFilter').value;
+      const filterStatus = document.getElementById('statusFilter').value;
+
+      const total = list.length;
+      const pending = list.filter(p => (p.statusSeleksi || 'Menunggu Seleksi') === 'Menunggu Seleksi').length;
+      const approved = list.filter(p => p.statusSeleksi === 'Disetujui').length;
+      const rejected = list.filter(p => p.statusSeleksi === 'Tidak Disetujui').length;
+      const hadir = list.filter(p => p.statusAbsen === 'Hadir').length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statApproved').textContent = approved;
+      document.getElementById('statRejected').textContent = rejected;
+      document.getElementById('statHadir').textContent = hadir;
+
+      const filtered = list.filter(p => {
+        const seleksi = p.statusSeleksi || 'Menunggu Seleksi';
+        const matchText =
+          p.nama.toLowerCase().includes(search) ||
+          p.id.toLowerCase().includes(search) ||
+          p.whatsapp.toLowerCase().includes(search) ||
+          p.instansi.toLowerCase().includes(search) ||
+          p.kategori.toLowerCase().includes(search);
+        const matchSeleksi = filterSeleksi === 'ALL' || seleksi === filterSeleksi;
+        const matchStatus = filterStatus === 'ALL' || p.statusAbsen === filterStatus;
+        return matchText && matchSeleksi && matchStatus;
+      });
+
+      const tbody = document.getElementById('participantsTbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align:center; color:var(--muted); padding:28px;">
+              Tidak ada data peserta yang sesuai filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const seleksi = p.statusSeleksi || 'Menunggu Seleksi';
+        const isHadir = p.statusAbsen === 'Hadir';
+
+        let seleksiBadgeClass = 'badge-pending';
+        if (seleksi === 'Disetujui') seleksiBadgeClass = 'badge-approved';
+        if (seleksi === 'Tidak Disetujui') seleksiBadgeClass = 'badge-rejected';
+
+        const errorSubHtml = (seleksi === 'Tidak Disetujui' && p.letakKesalahan)
+          ? `<br><small style="color:#fca5a5; font-size:0.72rem;">Salah: ${escapeHtml(p.letakKesalahan)}</small>`
+          : '';
+
+        return `
+          <tr>
+            <td><span class="code-id">${escapeHtml(p.id)}</span></td>
+            <td>
+              <strong>${escapeHtml(p.nama)}</strong><br>
+              <small style="color:var(--muted);">${escapeHtml(p.instansi)} • WA/Zoom: ${escapeHtml(p.whatsapp)}</small>
+            </td>
+            <td>${escapeHtml(p.kategori)}</td>
+            <td>
+              <span class="badge ${seleksiBadgeClass}">${escapeHtml(seleksi)}</span>
+              ${errorSubHtml}
+            </td>
+            <td>
+              <span class="badge ${isHadir ? 'badge-hadir' : 'badge-belum'}">${escapeHtml(p.statusAbsen)}</span>
+              ${isHadir ? `<br><small style="color:var(--muted); font-size:0.72rem;">${escapeHtml(p.waktuAbsen)}</small>` : ''}
+            </td>
+            <td>
+              <div class="action-stack">
+                <button type="button" class="btn-gold btn-xs" onclick="openReviewModal('${escapeHtml(p.id)}', false)">
+                  Periksa
+                </button>
+                <button type="button" class="btn-approve btn-xs" onclick="approveParticipant('${escapeHtml(p.id)}')">
+                  Setuju
+                </button>
+                <button type="button" class="btn-reject btn-xs" onclick="openReviewModal('${escapeHtml(p.id)}', true)">
+                  Tidak Setuju
+                </button>
+                <button type="button" class="btn-ghost btn-xs" onclick="deleteParticipant('${escapeHtml(p.id)}')">
+                  Hapus
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteParticipant(id) {
+      if (!confirm(`Hapus data peserta ${id} secara permanen?`)) return;
+      const updated = getParticipants().filter(p => p.id !== id);
+      saveParticipants(updated);
+    }
+
+    function clearAllParticipants() {
+      if (!confirm('Seluruh data peserta, hasil seleksi, dan notifikasi akan dihapus. Lanjutkan?')) return;
+      localStorage.removeItem(DB_KEY);
+      localStorage.removeItem(NOTIF_KEY);
+      document.getElementById('validationBox').style.display = 'none';
+      renderParticipantsTable();
+      showAdminToast('Seluruh database berhasil direset.');
+    }
+
+    function exportToCSV() {
+      const list = getParticipants();
+      if (list.length === 0) {
+        alert('Belum ada data peserta untuk diunduh.');
+        return;
+      }
+
+      const headers = [
+        'ID Peserta', 'Nama Lengkap', 'WhatsApp / Kode Zoom', 'Instansi', 'Kategori',
+        'Waktu Daftar', 'Status Seleksi', 'Letak Kesalahan', 'Perintah Perbaikan',
+        'Waktu Seleksi', 'Status Absen', 'Waktu Absen'
+      ];
+      const rows = list.map(p => [
+        p.id, p.nama, p.whatsapp, p.instansi, p.kategori,
+        p.waktuDaftar, p.statusSeleksi || 'Menunggu Seleksi',
+        p.letakKesalahan || '-', p.perintahPerbaikan || '-',
+        p.waktuSeleksi || '-', p.statusAbsen, p.waktuAbsen
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Rekap_Seleksi_Zoom_Gorga_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === DB_KEY) {
+        renderParticipantsTable();
+        showAdminToast('Data peserta baru/perbaikan masuk! Silakan periksa pada tabel seleksi.');
+      }
+    });
+
+    renderParticipantsTable();
+  </script>
+</body>
+</html>
